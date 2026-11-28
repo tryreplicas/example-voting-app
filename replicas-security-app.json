@@ -1,0 +1,105 @@
+{
+  "base_commit": "c93a6f6006e131276e86c33e5de6bcbdc95ef1a3",
+  "measured": {
+    "install_s": 3,
+    "boot_s": 3,
+    "reset_s": 2
+  },
+  "install": [
+    {
+      "run": "uv venv -q --clear --python 3.12 .venv && uv pip install -q --python .venv -r requirements.txt"
+    }
+  ],
+  "seed": [
+    {
+      "run": ".venv/bin/python seed.py"
+    }
+  ],
+  "app": [
+    {
+      "name": "api",
+      "run": "exec .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 4200",
+      "ready": {
+        "type": "http",
+        "port": 4200,
+        "path": "/health"
+      }
+    }
+  ],
+  "variables": [
+    {
+      "class": "local_service",
+      "key": "DATABASE_PATH",
+      "value": "/tmp/invoices-fastapi.db",
+      "reason": "SQLite file the seed step recreates"
+    },
+    {
+      "class": "local_service",
+      "key": "PORT",
+      "value": "4200",
+      "reason": "Port the app listens on"
+    },
+    {
+      "class": "fake",
+      "key": "PAYMENT_PUBLISHABLE_KEY",
+      "format": "hex32",
+      "reason": "Payment provider key the checkout page uses; no real provider is called"
+    },
+    {
+      "class": "fake",
+      "key": "PAYMENT_WEBHOOK_SECRET",
+      "format": "hex32",
+      "reason": "Signs payment provider webhooks; the test signs its own events"
+    }
+  ],
+  "identities": {
+    "strategy": "app_login",
+    "tenants": [
+      {
+        "key": "alpha",
+        "users": [
+          {
+            "key": "alice",
+            "role": "owner"
+          }
+        ]
+      },
+      {
+        "key": "beta",
+        "users": [
+          {
+            "key": "bob",
+            "role": "owner"
+          }
+        ]
+      }
+    ],
+    "provision": {
+      "run": ".venv/bin/python security/provision.py"
+    },
+    "login": {
+      "run": ".venv/bin/python security/login.py"
+    }
+  },
+  "markers": {
+    "plant": {
+      "run": ".venv/bin/python security/plant.py"
+    }
+  },
+  "reset": {
+    "kind": "reseed"
+  },
+  "egress": {
+    "install": [
+      "pypi.org",
+      "files.pythonhosted.org"
+    ],
+    "run": []
+  },
+  "depends_on": {
+    "files": [],
+    "runtimes": {
+      "python": "3.12"
+    }
+  }
+}
