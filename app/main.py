@@ -50,6 +50,11 @@ def health():
     return {"ok": True}
 
 
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
 @app.post("/login")
 def login(body: Login, response: Response):
     token = auth.login(body.email, body.password)
