@@ -92,6 +92,13 @@ def export_invoices(status: str = "all", user=Depends(auth.current_user)):
     return {"invoices": rows}
 
 
+@app.get("/invoices/stats")
+def invoice_stats(user=Depends(auth.current_user)):
+    with connect() as conn:
+        rows = conn.execute("SELECT status, COUNT(*) AS count, COALESCE(SUM(amount_cents), 0) AS total_cents FROM invoices WHERE org_id = ? GROUP BY status ORDER BY status", (user["org_id"],))
+        return {r["status"]: {"count": r["count"], "total_cents": r["total_cents"]} for r in rows}
+
+
 @app.get("/dashboard")
 def dashboard(user=Depends(auth.current_user)):
     cached = _totals.get(user["org_id"])
