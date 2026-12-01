@@ -80,6 +80,13 @@ def list_invoices(status: str = "all", user=Depends(auth.current_user)):
         return [dict(r) for r in conn.execute(f"SELECT * FROM invoices WHERE org_id = ? AND {where} ORDER BY id", (user["org_id"],))]
 
 
+@app.get("/invoices/stats")
+def invoice_stats(user=Depends(auth.current_user)):
+    with connect() as conn:
+        rows = conn.execute("SELECT status, COUNT(*) AS count, COALESCE(SUM(amount_cents), 0) AS total_cents FROM invoices WHERE org_id = ? GROUP BY status ORDER BY status", (user["org_id"],))
+        return {r["status"]: {"count": r["count"], "total_cents": r["total_cents"]} for r in rows}
+
+
 @app.get("/invoices/export")
 def export_invoices(status: str = "all", user=Depends(auth.current_user)):
     where = STATUS_FILTERS.get(status, STATUS_FILTERS["all"])
