@@ -6,6 +6,7 @@ import os
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from . import auth
+from .slack import notify_billing
 from .db import connect
 
 router = APIRouter()
@@ -28,6 +29,10 @@ async def payment_webhook(request: Request, signature: str = Header(alias="x-acm
         return {"ok": True}
     with connect() as conn:
         cur = conn.execute("UPDATE invoices SET status = 'paid' WHERE id = ? AND status = 'open'", (event["invoice_id"],))
-        if cur.rowcount:
+        paid = bool(cur.rowcount)
+        if paid:
             conn.execute("INSERT INTO ledger (invoice_id, kind, amount_cents) SELECT id, 'payment', amount_cents FROM invoices WHERE id = ?", (event["invoice_id"],))
+    if paid:
+        inv = event["invoice_id"]
+        notify_billing(f":white_check_mark: Invoice INV-{inv:05d} was paid")
     return {"ok": True}
