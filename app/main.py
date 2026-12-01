@@ -11,7 +11,7 @@ from . import auth, payments
 from .db import connect
 
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "..", "uploads")
-STATUS_FILTERS = {"open": "status = 'open'", "paid": "status = 'paid'", "all": "1 = 1"}
+STATUS_FILTERS = {"open": "status = 'open'", "paid": "status = 'paid'", "void": "status = 'void'", "all": "1 = 1"}
 
 app = FastAPI(title="invoices")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
@@ -75,7 +75,9 @@ def update_me(body: UserUpdate, user=Depends(auth.current_user)):
 
 @app.get("/invoices")
 def list_invoices(status: str = "all", user=Depends(auth.current_user)):
-    where = STATUS_FILTERS.get(status, STATUS_FILTERS["all"])
+    where = STATUS_FILTERS.get(status)
+    if where is None:
+        raise HTTPException(400, f"invalid status; expected one of: {', '.join(STATUS_FILTERS)}")
     with connect() as conn:
         return [dict(r) for r in conn.execute(f"SELECT * FROM invoices WHERE org_id = ? AND {where} ORDER BY id", (user["org_id"],))]
 
