@@ -1,13 +1,14 @@
 import json
 import logging
 import os
+import threading
 import urllib.request
 
 log = logging.getLogger(__name__)
 
 
-def notify_billing(text: str) -> None:
-    """Post to Slack #billing. Never raises: a Slack failure must not affect callers."""
+def _post(text: str) -> None:
+    """Post to Slack #billing. Never raises."""
     url = os.environ.get("SLACK_BILLING_WEBHOOK_URL")
     if not url:
         return
@@ -16,3 +17,7 @@ def notify_billing(text: str) -> None:
         urllib.request.urlopen(req, timeout=3).close()
     except Exception:
         log.warning("slack billing notification failed", exc_info=True)
+
+
+def notify_billing(text: str) -> None:
+    threading.Thread(target=_post, args=(text,), daemon=True).start()
