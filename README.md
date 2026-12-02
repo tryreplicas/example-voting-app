@@ -2,6 +2,8 @@
 
 A simple distributed application running across multiple Docker containers.
 
+**Voting:** open the `vote` app and pick one of two options (Cats or Dogs by default), and the tally shows up live in the `results` app. You can change the options by setting the `OPTION_A` and `OPTION_B` environment variables on the `vote` service.
+
 ## Getting started
 
 Download [Docker Desktop](https://www.docker.com/products/docker-desktop) for Mac or Windows. [Docker Compose](https://docs.docker.com/compose) will be automatically installed. On Linux, make sure you have the latest version of [Compose](https://docs.docker.com/compose/install/).
