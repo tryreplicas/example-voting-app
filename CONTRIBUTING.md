@@ -20,6 +20,8 @@ This builds the images and starts five services: `vote`, `result`, `worker`, `re
 - Vote: [http://localhost:8080](http://localhost:8080)
 - Results: [http://localhost:8081](http://localhost:8081)
 
+To test with different vote options, add `OPTION_A` and `OPTION_B` under an `environment:` key on the `vote` service in `docker-compose.yml` (they default to Cats and Dogs).
+
 To load sample votes, start the optional `seed` service with its profile:
 
 ```shell
