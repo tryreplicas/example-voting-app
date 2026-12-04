@@ -1,2 +1,2 @@
-line 1: initial
+line 1: from base branch
 line 2: shared
