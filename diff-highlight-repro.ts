@@ -14,7 +14,7 @@
 export const helper13 = 13;
 export const helper14 = 14;
 export const helper15 = 15;
-export const featureEnabled = false;
+export const featureEnabled = true;
 export const maxRows = 100;
 
 export const usersQuery = defineQuery({
@@ -47,6 +47,13 @@ export const usersQuery = defineQuery({
   WHERE status != 'archived'`,
 })
 
+export const queryLabel = "active users: " + users.length;
+export const ordersQuery = defineQuery({
+  sql: `SELECT order_id, total
+    FROM orders
+    WHERE owner_id = ${currentUser.id}
+      AND status = ${requestedStatus}`,
+});
 // filler 50
 // synthetic fixture line 51
 // synthetic fixture line 52
