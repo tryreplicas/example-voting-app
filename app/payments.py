@@ -13,8 +13,9 @@ PAYMENT = {key.removeprefix("PAYMENT_").lower(): value for key, value in os.envi
 
 
 @router.get("/checkout/config")
-def checkout_config(user=Depends(auth.current_user)):
-    return {"provider": "acmepay", "currency": "usd", **PAYMENT}
+def checkout_config(region: str = "us", user=Depends(auth.current_user)):
+    currency = "eur" if region == "eu" else "usd"
+    return {"provider": "acmepay", "currency": currency, **PAYMENT}
 
 
 @router.post("/payments/webhook")
