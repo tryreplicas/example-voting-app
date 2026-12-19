@@ -1,11 +1,14 @@
+import json
 import os
 import time
 import urllib.request
 
-from fastapi import Depends, FastAPI, HTTPException, Path, Response
+from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, field_validator
 
 from . import auth, payments
 from .db import connect
@@ -20,9 +23,32 @@ _exports: dict[str, tuple[float, list]] = {}
 _totals: dict[int, tuple[float, dict]] = {}
 
 
+class AsciiJSONResponse(JSONResponse):
+    def render(self, content) -> bytes:
+        return json.dumps(content, separators=(",", ":")).encode("ascii")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # The default handler echoes the offending input with ensure_ascii=False, which
+    # raises (500) when the input contains a lone surrogate. Escape it instead.
+    return AsciiJSONResponse(status_code=422, content={"detail": jsonable_encoder(exc.errors())})
+
+
 class Login(BaseModel):
     email: str
     password: str
+
+    @field_validator("email", "password")
+    @classmethod
+    def must_be_utf8(cls, value: str) -> str:
+        # JSON allows lone surrogates (e.g. "\ud800"); they cannot be encoded for
+        # SQLite or scrypt and used to crash login with a 500 instead of a 422.
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("must be valid UTF-8 text")
+        return value
 
 
 class UserUpdate(BaseModel):
