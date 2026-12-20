@@ -1,0 +1,1 @@
+lightbox e2e test file
