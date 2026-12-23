@@ -16,8 +16,6 @@ docker compose up
 
 The `vote` app will be running at [http://localhost:8080](http://localhost:8080), and the `results` will be at [http://localhost:8081](http://localhost:8081).
 
-Health check: GET /healthz endpoint on the vote app.
-
 Alternately, if you want to run it on a [Docker Swarm](https://docs.docker.com/engine/swarm/), first make sure you have a swarm. If you don't, run:
 
 ```shell
@@ -47,6 +45,15 @@ To remove them, run:
 ```shell
 kubectl delete -f k8s-specifications/
 ```
+
+## Health checks
+
+The `vote` and `result` apps each serve `GET /healthz`, which returns `200` with the plain text body `ok`. With Docker Compose running, you can reach them from the host:
+
+* `vote`: [http://localhost:8080/healthz](http://localhost:8080/healthz)
+* `result`: [http://localhost:8081/healthz](http://localhost:8081/healthz)
+
+`docker-compose.yml` uses these endpoints for the two services' healthchecks.
 
 ## Architecture
 
