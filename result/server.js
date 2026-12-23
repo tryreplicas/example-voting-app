@@ -60,6 +60,11 @@ app.get('/', function (req, res) {
   res.sendFile(path.resolve(__dirname + '/views/index.html'));
 });
 
+// Liveness check: must not depend on Postgres.
+app.get('/healthz', function (req, res) {
+  res.type('text/plain').send('ok');
+});
+
 server.listen(port, function () {
   var port = server.address().port;
   console.log('App running on port ' + port);
