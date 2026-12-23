@@ -1,5 +1,3 @@
-import socket
-
 import pytest
 
 from app import app
@@ -16,14 +14,8 @@ def test_healthz_returns_ok(client):
     resp = client.get('/healthz')
 
     assert resp.status_code == 200
-    assert resp.mimetype == 'application/json'
-    assert resp.get_json()['status'] == 'ok'
-
-
-def test_healthz_includes_host(client):
-    resp = client.get('/healthz')
-
-    assert resp.get_json()['host'] == socket.gethostname()
+    assert resp.mimetype == 'text/plain'
+    assert resp.data == b'ok'
 
 
 def test_healthz_rejects_post(client):

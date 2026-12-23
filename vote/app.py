@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, make_response, g, jsonify
+from flask import Flask, Response, render_template, request, make_response, g
 from redis import Redis
 import os
 import socket
@@ -51,7 +51,7 @@ def hello():
 
 @app.route("/healthz", methods=['GET'])
 def healthz():
-    return jsonify(status="ok", host=hostname)
+    return Response('ok', mimetype='text/plain')
 
 
 if __name__ == "__main__":
