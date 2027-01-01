@@ -17,6 +17,9 @@ spec:
       containers:
       - image: dockersamples/examplevotingapp_vote
         name: vote
+        env:
+        - name: RESULT_URL
+          value: "http://result:8081"
         ports:
         - containerPort: 80
           name: vote

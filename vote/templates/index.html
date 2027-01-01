@@ -13,6 +13,19 @@
   <body>
     <div id="content-container">
       <div id="content-container-center">
+        <section id="results-board" aria-labelledby="results-title">
+          <h2 id="results-title">Results Board</h2>
+          <dl>
+            {% for key, label in [('a', option_a), ('b', option_b)] %}
+            <div class="result" data-option="{{key}}">
+              <dt>{{label}}</dt>
+              <dd>&ndash;</dd>
+              <div class="track" aria-hidden="true"><div class="bar"></div></div>
+            </div>
+            {% endfor %}
+          </dl>
+          <p id="results-status">Loading results&hellip;</p>
+        </section>
         <h3>{{option_a}} or {{option_b}}?</h3>
         <form id="choice" name='form' method="POST" action="/">
           <button id="a" type="submit" name="vote" class="a" value="a">{{option_a}}</button>
@@ -26,6 +39,7 @@
         </div>
       </div>
     </div>
+    <script src="{{ url_for('static',filename='results.js') }}"></script>
     <script src="http://code.jquery.com/jquery-latest.min.js" type="text/javascript"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.js"></script>
 

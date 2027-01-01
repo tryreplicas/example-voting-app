@@ -5,10 +5,12 @@ import socket
 import random
 import json
 import logging
+import urllib.request
 
 option_a = os.getenv('OPTION_A', "Cats")
 option_b = os.getenv('OPTION_B', "Dogs")
 hostname = socket.gethostname()
+result_url = os.getenv('RESULT_URL', "http://result").rstrip('/')
 
 app = Flask(__name__)
 
@@ -46,6 +48,25 @@ def hello():
         vote=vote,
     ))
     resp.set_cookie('voter_id', voter_id)
+    return resp
+
+
+def fetch_tally():
+    """Get the current vote counts from the result service."""
+    with urllib.request.urlopen(f"{result_url}/stats", timeout=1) as res:
+        stats = json.load(res)
+    return {'a': int(stats['a']), 'b': int(stats['b'])}
+
+
+@app.route("/results", methods=['GET'])
+def results():
+    try:
+        tally = fetch_tally()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        app.logger.warning('Could not load results: %s', error)
+        return jsonify(error="Could not load results"), 503
+    resp = jsonify(tally)
+    resp.headers['Cache-Control'] = 'no-store'
     return resp
 
 

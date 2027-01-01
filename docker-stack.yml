@@ -35,6 +35,7 @@ services:
     ports:
       - 8081:80
     networks:
+      - frontend
       - backend
 
   worker:
